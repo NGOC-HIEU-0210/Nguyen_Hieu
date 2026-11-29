@@ -10,6 +10,8 @@ import com.hieu.payload.response.AirportResponse;
 import com.hieu.payload.response.FlightResponse;
 import com.hieu.repository.FlightRepository;
 import com.hieu.service.FlightService;
+import com.hieu.service.interservice.AircraftIntergationService;
+import com.hieu.service.interservice.AirlineIntergationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -22,7 +24,8 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class FlightServiceImpl implements FlightService {
     private final FlightRepository flightRepository;
-
+    private final AirlineIntergationService airlineIntergationService;
+    private final AircraftIntergationService aircraftIntergationService;
     @Override
     public FlightResponse createFlight(Long airlineId, FlightRequest flightRequest) throws Exception {
         if (flightRepository.existsByFlightNumber(flightRequest.getFlightNumber())) {
@@ -91,9 +94,8 @@ public class FlightServiceImpl implements FlightService {
     }
 
     public FlightResponse convertToFlightResponse(Flight flight) {
-        AircraftResponse aircraftResponse = AircraftResponse.builder().id(flight.getAircraftId())
-                .build();
-        AirlineResponse airlineResponse = AirlineResponse.builder().id(flight.getAirlineId()).build();
+        AircraftResponse aircraftResponse = aircraftIntergationService.getAircraftById(flight.getAircraftId());
+        AirlineResponse airlineResponse = airlineIntergationService.getAirlineById(flight.getAirlineId());
         AirportResponse departureAirport = AirportResponse.builder()
                 .id(flight.getDepartureAirportId())
                 .build();
