@@ -17,6 +17,7 @@
     <modules>
         <module>common-lib</module>
         <module>service</module>
+        <module>cloud</module>
     </modules>
     
     <name>micro</name>
