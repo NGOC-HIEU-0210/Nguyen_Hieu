@@ -1,6 +1,7 @@
 package com.hieu.service.impl;
 
 import com.hieu.client.AirlineClient;
+import com.hieu.client.LocationClient;
 import com.hieu.enums.FlightStatus;
 import com.hieu.mapper.FlightMapper;
 import com.hieu.model.Flight;
@@ -28,6 +29,7 @@ public class FlightServiceImpl implements FlightService {
     private final AirlineIntergationService airlineIntergationService;
     private final AircraftIntergationService aircraftIntergationService;
     private final AirlineClient airlineClient;
+    private final LocationClient locationClient;
     @Override
     public FlightResponse createFlight(Long airlineId, FlightRequest flightRequest) throws Exception {
         if (flightRepository.existsByFlightNumber(flightRequest.getFlightNumber())) {
@@ -99,13 +101,10 @@ public class FlightServiceImpl implements FlightService {
 //        AircraftResponse aircraftResponse = aircraftIntergationService.getAircraftById(flight.getAircraftId());
         AircraftResponse aircraftResponse = airlineClient.getAircraftById(flight.getAircraftId());
         AirlineResponse airlineResponse = airlineIntergationService.getAirlineById(flight.getAirlineId());
-        AirportResponse departureAirport = AirportResponse.builder()
-                .id(flight.getDepartureAirportId())
-                .build();
-        AirportResponse arrivalAirport = AirportResponse.builder()
-                .id(flight.getArrivalAirportId())
-                .build();
-        return FlightMapper.toResponse(flight,
+        AirportResponse departureAirport = locationClient.getAirportById(flight.getDepartureAirportId());
+        AirportResponse arrivalAirport = locationClient.getAirportById(flight.getArrivalAirportId());
+
+        return FlightMapper .toResponse(flight,
                 airlineResponse,
                 aircraftResponse,
                 departureAirport,

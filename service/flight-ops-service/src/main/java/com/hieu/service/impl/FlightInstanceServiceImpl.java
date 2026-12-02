@@ -1,5 +1,7 @@
 package com.hieu.service.impl;
 
+import com.hieu.client.AirlineClient;
+import com.hieu.client.LocationClient;
 import com.hieu.mapper.FlightMapper;
 import com.hieu.model.Flight;
 import com.hieu.model.FlightInstance;
@@ -30,7 +32,8 @@ public class FlightInstanceServiceImpl implements FlightInstanceService {
 
     private final FlightInstanceRepository flightInstanceRepository;
     private final FlightRepository flightRepository;
-
+    private final AirlineClient airlineClient;
+    private final LocationClient locationClient;
     @Override
     public FlightInstanceResponce createFlightInstance(Long userId, FlightInstanceRequest request) throws Exception {
         if (request == null) {
@@ -56,11 +59,11 @@ public class FlightInstanceServiceImpl implements FlightInstanceService {
                 () -> new Exception("Flight not found with id " + request.getFlightId())
         );
 
-        AircraftResponse aircraft = AircraftResponse.builder()
-                .id(1L)
-                .totalSeats(90)
-                .build();
-
+//        AircraftResponse aircraft = AircraftResponse.builder()
+//                .id(1L)
+//                .totalSeats(90)
+//                .build();
+        AircraftResponse aircraft = airlineClient.getAircraftById(flight.getAircraftId());
         FlightInstance flightInstance = FlightInstanceMapper.toEntity(request, flight);
         flightInstance.setTotalSeats(aircraft.getTotalSeats());
         flightInstance.setAvailableSeats(aircraft.getTotalSeats());
@@ -122,10 +125,10 @@ public class FlightInstanceServiceImpl implements FlightInstanceService {
     }
 
     private FlightInstanceResponce convertToFlightInstanceResponse(FlightInstance flightInstance) {
-        AirlineResponse airline = AirlineResponse.builder().id(flightInstance.getAirlineId()).build();
-        AirportResponse departureAirport = AirportResponse.builder().id(flightInstance.getDepartureAirportId()).build();
-        AirportResponse arrivalAirport = AirportResponse.builder().id(flightInstance.getArrivalAirportId()).build();
-        AircraftResponse aircraftResponse = AircraftResponse.builder().id(flightInstance.getFlight().getAircraftId()).build();
+        AirlineResponse airline = airlineClient.getAirlineById(flightInstance.getAirlineId());
+        AirportResponse departureAirport = locationClient.getAirportById(flightInstance.getDepartureAirportId());
+        AirportResponse arrivalAirport = locationClient.getAirportById(flightInstance.getArrivalAirportId());
+        AircraftResponse aircraftResponse = airlineClient.getAircraftById(flightInstance.getFlight().getAircraftId());
         return FlightInstanceMapper.toResponse(
                 flightInstance,
                 aircraftResponse,
