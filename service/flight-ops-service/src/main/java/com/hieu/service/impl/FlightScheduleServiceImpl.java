@@ -1,5 +1,7 @@
 package com.hieu.service.impl;
 
+import com.hieu.client.AirlineClient;
+import com.hieu.client.LocationClient;
 import com.hieu.mapper.FlightScheduleMapper;
 import com.hieu.model.Flight;
 import com.hieu.model.FlightSchedule;
@@ -20,6 +22,8 @@ public class FlightScheduleServiceImpl implements FlightScheduleService {
 
     private final FlightScheduleRepository flightScheduleRepository;
     private final FlightRepository flightRepository;
+    private final AirlineClient airlineClient;
+    private final LocationClient locationClient;
 
     @Override
     public FlightScheduleResponse createFlightSchedule(Long airlineId, FlightScheduleRequest request) throws Exception {
@@ -40,8 +44,7 @@ public class FlightScheduleServiceImpl implements FlightScheduleService {
         }
 
         Flight flight = flightRepository.findById(request.getFlightId()).orElseThrow(
-                () -> new Exception("flight not found with given id")
-        );
+                () -> new Exception("flight not found with given id"));
 
         FlightSchedule flightSchedule = FlightScheduleMapper.toEntity(request, flight);
         FlightSchedule savedFlightSchedule = flightScheduleRepository.save(flightSchedule);
@@ -52,8 +55,7 @@ public class FlightScheduleServiceImpl implements FlightScheduleService {
     @Override
     public FlightScheduleResponse getFlightScheduleById(Long id) {
         FlightSchedule flightSchedule = flightScheduleRepository.findById(id).orElseThrow(
-                () -> new RuntimeException("flight schedule not found with id " + id)
-        );
+                () -> new RuntimeException("flight schedule not found with id " + id));
         return convertToFlightScheduleResponse(flightSchedule, flightSchedule.getFlight());
     }
 
@@ -73,8 +75,7 @@ public class FlightScheduleServiceImpl implements FlightScheduleService {
         }
 
         FlightSchedule flightSchedule = flightScheduleRepository.findById(id).orElseThrow(
-                () -> new RuntimeException("flight schedule not found with id " + id)
-        );
+                () -> new RuntimeException("flight schedule not found with id " + id));
 
         if (flightScheduleRequest.getStartDate() == null || flightScheduleRequest.getEndDate() == null) {
             throw new RuntimeException("Start and end date are required");
@@ -86,31 +87,26 @@ public class FlightScheduleServiceImpl implements FlightScheduleService {
         Flight flight = null;
         if (flightScheduleRequest.getFlightId() != null) {
             flight = flightRepository.findById(flightScheduleRequest.getFlightId()).orElseThrow(
-                    () -> new RuntimeException("flight not found with given id")
-            );
+                    () -> new RuntimeException("flight not found with given id"));
         }
 
         FlightScheduleMapper.updateEntity(flightScheduleRequest, flightSchedule, flight);
         FlightSchedule updatedFlightSchedule = flightScheduleRepository.save(flightSchedule);
 
-        return convertToFlightScheduleResponse(updatedFlightSchedule, flight != null ? flight : flightSchedule.getFlight());
+        return convertToFlightScheduleResponse(updatedFlightSchedule,
+                flight != null ? flight : flightSchedule.getFlight());
     }
 
     @Override
     public void deleteFlightSchedule(Long id) {
         FlightSchedule flightSchedule = flightScheduleRepository.findById(id).orElseThrow(
-                () -> new RuntimeException("flight schedule not found with id " + id)
-        );
+                () -> new RuntimeException("flight schedule not found with id " + id));
         flightScheduleRepository.delete(flightSchedule);
     }
 
     private FlightScheduleResponse convertToFlightScheduleResponse(FlightSchedule flightSchedule, Flight flight) {
-        AirportResponse departureAirport = AirportResponse.builder()
-                .id(flightSchedule.getDepartureAirportId())
-                .build();
-        AirportResponse arrivalAirport = AirportResponse.builder()
-                .id(flightSchedule.getArrivalAirportId())
-                .build();
+        AirportResponse departureAirport = locationClient.getAirportById(flightSchedule.getDepartureAirportId());
+        AirportResponse arrivalAirport = locationClient.getAirportById(flightSchedule.getArrivalAirportId());
 
         return FlightScheduleMapper.toResponse(flightSchedule, flight, departureAirport, arrivalAirport);
     }

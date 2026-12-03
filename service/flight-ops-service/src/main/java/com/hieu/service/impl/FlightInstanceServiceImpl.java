@@ -34,6 +34,7 @@ public class FlightInstanceServiceImpl implements FlightInstanceService {
     private final FlightRepository flightRepository;
     private final AirlineClient airlineClient;
     private final LocationClient locationClient;
+
     @Override
     public FlightInstanceResponce createFlightInstance(Long userId, FlightInstanceRequest request) throws Exception {
         if (request == null) {
@@ -56,18 +57,17 @@ public class FlightInstanceServiceImpl implements FlightInstanceService {
         }
 
         Flight flight = flightRepository.findById(request.getFlightId()).orElseThrow(
-                () -> new Exception("Flight not found with id " + request.getFlightId())
-        );
+                () -> new Exception("Flight not found with id " + request.getFlightId()));
 
-//        AircraftResponse aircraft = AircraftResponse.builder()
-//                .id(1L)
-//                .totalSeats(90)
-//                .build();
+        // AircraftResponse aircraft = AircraftResponse.builder()
+        // .id(1L)
+        // .totalSeats(90)
+        // .build();
+
         AircraftResponse aircraft = airlineClient.getAircraftById(flight.getAircraftId());
         FlightInstance flightInstance = FlightInstanceMapper.toEntity(request, flight);
         flightInstance.setTotalSeats(aircraft.getTotalSeats());
         flightInstance.setAvailableSeats(aircraft.getTotalSeats());
-
 
         FlightInstance savedFlightInstance = flightInstanceRepository.save(flightInstance);
 
@@ -76,42 +76,41 @@ public class FlightInstanceServiceImpl implements FlightInstanceService {
 
     @Override
     public FlightInstanceResponce getFlightInstanceById(Long id) throws Exception {
-        FlightInstance flightInstance =  flightInstanceRepository.findById(id).orElseThrow(
-                () -> new Exception("Flight instance not found with id " + id)
-        );
+        FlightInstance flightInstance = flightInstanceRepository.findById(id).orElseThrow(
+                () -> new Exception("Flight instance not found with id " + id));
         return convertToFlightInstanceResponse(flightInstance);
     }
 
     @Override
-    public Page<FlightInstanceResponce> getByAirlineId(Long airlineId, Long departureAirportId, Long arrivalAirportId, Long flightId, LocalDate onDate, Pageable pageable) {
+    public Page<FlightInstanceResponce> getByAirlineId(Long airlineId, Long departureAirportId, Long arrivalAirportId,
+            Long flightId, LocalDate onDate, Pageable pageable) {
         LocalDateTime dayStart = onDate != null ? onDate.atStartOfDay() : null;
 
         LocalDateTime dayEnd = onDate != null ? onDate.plusDays(1).atStartOfDay() : null;
 
-
-        return flightInstanceRepository.findByAirlineId(airlineId, departureAirportId, arrivalAirportId, flightId, dayStart, dayEnd, pageable)
-                .map(this:: convertToFlightInstanceResponse);
+        return flightInstanceRepository
+                .findByAirlineId(airlineId, departureAirportId, arrivalAirportId, flightId, dayStart, dayEnd, pageable)
+                .map(this::convertToFlightInstanceResponse);
 
     }
 
     @Override
     public FlightInstanceResponce updateFlightInstance(Long id, FlightInstanceRequest request) throws Exception {
         FlightInstance flightInstance = flightInstanceRepository.findById(id).orElseThrow(
-                () -> new Exception("Flight instance not found with id " + id)
-        );
+                () -> new Exception("Flight instance not found with id " + id));
 
         if (request.getFlightId() != null) {
             Flight flight = flightRepository.findById(request.getFlightId()).orElseThrow(
-                    () -> new Exception("Flight not found with id " + request.getFlightId())
-            );
+                    () -> new Exception("Flight not found with id " + request.getFlightId()));
             flightInstance.setFlight(flight);
         }
 
         FlightInstanceMapper.updateEntity(request, flightInstance);
 
-//        FlightInstance updatedFlightInstance = flightInstanceRepository.save(flightInstance);
-//
-//        return FlightInstanceMapper.toResponse(updatedFlightInstance);
+        // FlightInstance updatedFlightInstance =
+        // flightInstanceRepository.save(flightInstance);
+        //
+        // return FlightInstanceMapper.toResponse(updatedFlightInstance);
 
         return convertToFlightInstanceResponse(flightInstanceRepository.save(flightInstance));
     }
@@ -119,8 +118,7 @@ public class FlightInstanceServiceImpl implements FlightInstanceService {
     @Override
     public void deleteFlightInstance(Long id) throws Exception {
         FlightInstance flightInstance = flightInstanceRepository.findById(id).orElseThrow(
-                () -> new Exception("Flight instance not found with id " + id)
-        );
+                () -> new Exception("Flight instance not found with id " + id));
         flightInstanceRepository.delete(flightInstance);
     }
 
@@ -134,7 +132,6 @@ public class FlightInstanceServiceImpl implements FlightInstanceService {
                 aircraftResponse,
                 airline,
                 departureAirport,
-                arrivalAirport
-        );
+                arrivalAirport);
     }
 }

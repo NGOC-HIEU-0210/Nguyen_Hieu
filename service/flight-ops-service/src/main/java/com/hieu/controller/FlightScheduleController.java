@@ -29,8 +29,7 @@ public class FlightScheduleController {
     @PostMapping
     public ResponseEntity<FlightScheduleResponse> createFlightSchedule(
             @RequestHeader("X-Airline-Id") Long airlineId,
-            @Valid @RequestBody FlightScheduleRequest flightScheduleRequest
-    ) throws Exception {
+            @Valid @RequestBody FlightScheduleRequest flightScheduleRequest) throws Exception {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(flightScheduleService.createFlightSchedule(airlineId, flightScheduleRequest));
     }
@@ -41,17 +40,15 @@ public class FlightScheduleController {
     }
 
     @GetMapping
-    public ResponseEntity<List<FlightScheduleResponse>> getFlightSchedulesByAirline(
-            @RequestHeader("X-Airline-Id") Long airlineId
-    ) {
+    public ResponseEntity<List<FlightScheduleResponse>> getFlightSchedules(
+            @RequestHeader("X-Airline-Id") Long airlineId) {
         return ResponseEntity.ok(flightScheduleService.getFlightScheduleByAirline(airlineId));
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<FlightScheduleResponse> updateFlightSchedule(
             @PathVariable Long id,
-            @Valid @RequestBody FlightScheduleRequest flightScheduleRequest
-    ) {
+            @Valid @RequestBody FlightScheduleRequest flightScheduleRequest) {
         return ResponseEntity.ok(flightScheduleService.updateFlightSchedule(id, flightScheduleRequest));
     }
 
