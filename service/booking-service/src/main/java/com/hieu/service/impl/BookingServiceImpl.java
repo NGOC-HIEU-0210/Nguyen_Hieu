@@ -1,6 +1,6 @@
 package com.hieu.service.impl;
 
-
+import com.hieu.client.FlightClient;
 import com.hieu.enums.BookingStatus;
 import com.hieu.enums.PaymentGateway;
 import com.hieu.exception.PaymentException;
@@ -41,38 +41,38 @@ public class BookingServiceImpl implements BookingService {
     private final BookingRepository bookingRepository;
     private final PassengerService passengerService;
     private final TicketService ticketService;
+    private final FlightClient flightClient;
+
     @Override
-    public BookingResponse createBooking(BookingRequest request, Long userId) throws ResourceNotFoundException, PaymentException {
+    public BookingResponse createBooking(BookingRequest request, Long userId)
+            throws ResourceNotFoundException, PaymentException {
 
         String bookingReference = generateBookingReference();
         Set<Passenger> passengers = new HashSet<>();
         for (PassengerRequest passengerRequest : request.getPassengers()) {
-            Passenger passenger =  passengerService.createPassenger(passengerRequest, userId);
+            Passenger passenger = passengerService.createPassenger(passengerRequest, userId);
             passengers.add(passenger);
         }
+
+        FlightResponse flightResponse = flightClient.getFlightById(request.getFlightId());
 
         Booking booking = BookingMapper.toEntity(request, userId,
                 passengers, bookingReference);
 
-
-        booking.setAirlineId(1L);
+        booking.setAirlineId(flightResponse.getAirline().getId());
         List<Long> seatInstanceIds = request.getPassengers().stream()
                 .map(PassengerRequest::getSeatInstanceId)
                 .collect(Collectors.toList());
 
         booking.setSeatInstanceIds(seatInstanceIds);
 
-         booking = bookingRepository.save(booking);
+        booking = bookingRepository.save(booking);
 
+        for (Passenger passenger : passengers) {
+            passenger.setBooking(booking);
+        }
 
-
-         for (Passenger passenger : passengers) {
-             passenger.setBooking(booking);
-         }
-
-         ticketService.generateTicketsForBooking(booking);
-
-
+        ticketService.generateTicketsForBooking(booking);
 
         return null;
     }
@@ -97,21 +97,22 @@ public class BookingServiceImpl implements BookingService {
 
     @Override
     public BookingResponse getBookingById(Long id) throws ResourceNotFoundException {
-        Booking booking = bookingRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Booking not found"));
+        Booking booking = bookingRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Booking not found"));
 
         return convertToBookingResponse(booking);
     }
 
     @Override
-    public List<BookingResponse> getBookingsByAirline(Long airlineId, String searchQuery, BookingStatus status, Long flightInstanceId, String sortDirection) {
+    public List<BookingResponse> getBookingsByAirline(Long airlineId, String searchQuery, BookingStatus status,
+            Long flightInstanceId, String sortDirection) {
 
         Sort.Direction direction = "asc".equalsIgnoreCase(sortDirection) ? Sort.Direction.ASC : Sort.Direction.DESC;
         Sort sort = Sort.by(direction, "bookingDate");
         List<Booking> bookings = bookingRepository.findByAirlineWithFilters(airlineId,
                 searchQuery, status, flightInstanceId, sort);
         return bookings.stream().map(
-                this :: convertToBookingResponse
-        ).toList();
+                this::convertToBookingResponse).toList();
     }
 
     @Override
@@ -123,7 +124,8 @@ public class BookingServiceImpl implements BookingService {
 
     @Override
     public BookingResponse cancelBooking(Long id) throws ResourceNotFoundException {
-        Booking booking = bookingRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Booking not found"));
+        Booking booking = bookingRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Booking not found"));
         booking.setStatus(BookingStatus.CANCELLED);
         Booking updated = bookingRepository.save(booking);
 
@@ -147,7 +149,7 @@ public class BookingServiceImpl implements BookingService {
         return reference;
     }
 
-    private BookingResponse convertToBookingResponse(Booking booking){
+    private BookingResponse convertToBookingResponse(Booking booking) {
         List<FlightCabinAncillaryResponse> ancillaryResponses = new ArrayList<>();
         List<FlightMealResponse> mealResponses = new ArrayList<>();
         PaymentDTO paymentDTO = new PaymentDTO();
@@ -164,32 +166,36 @@ public class BookingServiceImpl implements BookingService {
                 flightInstanceResponse,
                 ancillaryResponses,
                 mealResponses,
-                seatInstanceResponses
-        );
+                seatInstanceResponses);
     }
-//    private BookingResponse convertBookingResponse(Booking booking)  {
-//        List<FlightCabinAncillaryResponse> ancillaryResponses=ancillaryClient.getAllByIds(
-//                booking.getAncillaryIds()
-//        );
-//        List<FlightMealResponse> mealResponses=ancillaryClient.getMealsByIds(booking.getMealIds());
-//        PaymentDTO paymentDTO=paymentClient.getPaymentByBookingId(booking.getId());
-//        FareResponse fareResponse=pricingClient.getFareById(booking.getFareId());
-//        FlightResponse flightResponse=flightClient.getFlightById(booking.getFlightId());
-//
-//        List<SeatInstanceResponse> seatInstanceResponses=seatClient.getAllByIds(booking.getSeatInstanceIds());
-//        FlightInstanceResponse flightInstanceResponse=flightClient.getFlightInstanceResponse(booking.getFlightInstanceId());
-//
-//
-//        System.out.println("seat instances -------- "+seatInstanceResponses.size());
-//
-//        return BookingMapper.toResponse(booking,
-//                paymentDTO,
-//                fareResponse,
-//                flightResponse,
-//                flightInstanceResponse,
-//                ancillaryResponses,
-//                mealResponses,
-//                seatInstanceResponses
-//        );
-//    }
+    // private BookingResponse convertBookingResponse(Booking booking) {
+    // List<FlightCabinAncillaryResponse>
+    // ancillaryResponses=ancillaryClient.getAllByIds(
+    // booking.getAncillaryIds()
+    // );
+    // List<FlightMealResponse>
+    // mealResponses=ancillaryClient.getMealsByIds(booking.getMealIds());
+    // PaymentDTO paymentDTO=paymentClient.getPaymentByBookingId(booking.getId());
+    // FareResponse fareResponse=pricingClient.getFareById(booking.getFareId());
+    // FlightResponse
+    // flightResponse=flightClient.getFlightById(booking.getFlightId());
+    //
+    // List<SeatInstanceResponse>
+    // seatInstanceResponses=seatClient.getAllByIds(booking.getSeatInstanceIds());
+    // FlightInstanceResponse
+    // flightInstanceResponse=flightClient.getFlightInstanceResponse(booking.getFlightInstanceId());
+    //
+    //
+    // System.out.println("seat instances -------- "+seatInstanceResponses.size());
+    //
+    // return BookingMapper.toResponse(booking,
+    // paymentDTO,
+    // fareResponse,
+    // flightResponse,
+    // flightInstanceResponse,
+    // ancillaryResponses,
+    // mealResponses,
+    // seatInstanceResponses
+    // );
+    // }
 }

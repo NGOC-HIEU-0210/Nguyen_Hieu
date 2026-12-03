@@ -74,8 +74,7 @@ public class SeatInstanceServiceImpl implements SeatInstanceService {
     public List<SeatInstanceResponse> getAllByIds(List<Long> Ids) {
         List<SeatInstance> seatInstances = seatInstanceRepository.findAllById(Ids);
         return seatInstances.stream().map(
-                SeatInstanceMapper::toResponse
-        ).collect(Collectors.toList());
+                SeatInstanceMapper::toResponse).collect(Collectors.toList());
     }
 
     @Override
@@ -105,14 +104,14 @@ public class SeatInstanceServiceImpl implements SeatInstanceService {
     @Override
     public Double calculateSeatPrice(List<Long> seatInstanceIds) {
         List<SeatInstance> seatInstances = seatInstanceRepository.findAllById(seatInstanceIds);
-        double total=0.0;
+        double total = 0.0;
         for (SeatInstance si : seatInstances) {
 
             double seatPremium = si.getPremiumSurcharge() != null
                     ? si.getPremiumSurcharge()
                     : 0.0;
 
-            total+=seatPremium;
+            total += seatPremium;
 
         }
         return total;
