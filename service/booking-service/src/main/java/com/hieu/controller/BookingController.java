@@ -23,14 +23,13 @@ public class BookingController {
     private final BookingService bookingService;
 
     @PostMapping
-    public ResponseEntity<BookingResponse> createBooking(
+    public ResponseEntity<PaymentInitiateResponse> createBooking(
             @Valid @RequestBody BookingRequest request,
             @RequestHeader("X-User-Id") Long userId)
             throws ResourceNotFoundException, PaymentException {
-      return ResponseEntity.status(HttpStatus.CREATED)
-              .body(
-                      bookingService.createBooking(request, userId)
-              );
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(
+                        bookingService.createBooking(request, userId));
     }
 
     @PutMapping("/{id:\\d+}")
@@ -55,15 +54,13 @@ public class BookingController {
             @RequestParam(required = false) BookingStatus status,
             @RequestParam(required = false) Long flightInstanceId,
             @RequestParam(defaultValue = "DESC") String sortDirection,
-            @RequestHeader("X-User-Id") Long userId
-    ) {
+            @RequestHeader("X-User-Id") Long userId) {
         List<BookingResponse> responses = bookingService.getBookingsByAirline(
                 userId,
                 search,
                 status,
                 flightInstanceId,
-                sortDirection
-        );
+                sortDirection);
         return ResponseEntity.ok(responses);
     }
 
@@ -90,10 +87,11 @@ public class BookingController {
         return ResponseEntity.noContent().build();
     }
 
-//    @GetMapping("/count/flight/{flightId}")
-//    public ResponseEntity<Long> getBookingCountByFlight(@PathVariable Long flightId) {
-//        long count = bookingService.countByFlightId(flightId);
-//        return ResponseEntity.ok(count);
-//    }
+    // @GetMapping("/count/flight/{flightId}")
+    // public ResponseEntity<Long> getBookingCountByFlight(@PathVariable Long
+    // flightId) {
+    // long count = bookingService.countByFlightId(flightId);
+    // return ResponseEntity.ok(count);
+    // }
 
 }

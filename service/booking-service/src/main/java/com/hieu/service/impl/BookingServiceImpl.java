@@ -1,6 +1,9 @@
 package com.hieu.service.impl;
 
+import com.hieu.client.AncillaryClient;
 import com.hieu.client.FlightClient;
+import com.hieu.client.PaymentClient;
+import com.hieu.client.SeatClient;
 import com.hieu.enums.BookingStatus;
 import com.hieu.enums.PaymentGateway;
 import com.hieu.exception.PaymentException;
@@ -11,11 +14,14 @@ import com.hieu.model.Booking;
 import com.hieu.model.Passenger;
 import com.hieu.payload.request.BookingRequest;
 import com.hieu.payload.request.PassengerRequest;
+import com.hieu.payload.request.PaymentInitiateRequest;
 import com.hieu.payload.response.*;
 import com.hieu.repository.BookingRepository;
 import com.hieu.service.BookingService;
 import com.hieu.service.PassengerService;
 import com.hieu.service.TicketService;
+import com.hieu.service.integation.FareIntegationService;
+
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Sort;
@@ -42,9 +48,13 @@ public class BookingServiceImpl implements BookingService {
     private final PassengerService passengerService;
     private final TicketService ticketService;
     private final FlightClient flightClient;
+    private final SeatClient seatClient;
+    private final AncillaryClient ancillaryClient;
+    private final PaymentClient paymentClient;
+    private final FareIntegationService fareIntegationService;
 
     @Override
-    public BookingResponse createBooking(BookingRequest request, Long userId)
+    public PaymentInitiateResponse createBooking(BookingRequest request, Long userId)
             throws ResourceNotFoundException, PaymentException {
 
         String bookingReference = generateBookingReference();
@@ -74,7 +84,23 @@ public class BookingServiceImpl implements BookingService {
 
         ticketService.generateTicketsForBooking(booking);
 
-        return null;
+        Double fareTotal = fareIntegationService.calculateFareTotal(request.getFareId());
+        Double seatPrice = seatClient.calculateSeatPrice(booking.getSeatInstanceIds());
+        Double ancillaryPrice = ancillaryClient.calculateAncillariesPrice(booking.getAncillaryIds());
+        Double mealPrice = ancillaryClient.calculateMealPrice(booking.getMealIds());
+
+        Double totalPrice = mealPrice + seatPrice + ancillaryPrice;
+
+        PaymentInitiateRequest paymentRequest = PaymentInitiateRequest.builder()
+                .userId(userId)
+                .bookingId(booking.getId())
+                .amount(totalPrice)
+                .gateway(PaymentGateway.RAZORPAY)
+                .description("Booking: " + bookingReference)
+                .build();
+        PaymentInitiateResponse response = paymentClient.initiatePayment(paymentRequest, userId);
+
+        return response;
     }
 
     @Override

@@ -1,6 +1,5 @@
 package com.hieu.service;
 
-
 import com.hieu.enums.BookingStatus;
 import com.hieu.exception.PaymentException;
 import com.hieu.exception.ResourceNotFoundException;
@@ -13,36 +12,33 @@ import java.util.List;
 
 public interface BookingService {
 
-    BookingResponse createBooking(BookingRequest request, Long userId)
-            throws ResourceNotFoundException, PaymentException;
+        PaymentInitiateResponse createBooking(BookingRequest request, Long userId)
+                        throws ResourceNotFoundException, PaymentException;
 
-    BookingResponse updateBooking(Long id, BookingRequest request)
-            throws ResourceNotFoundException;
+        BookingResponse updateBooking(Long id, BookingRequest request)
+                        throws ResourceNotFoundException;
 
-    BookingResponse getBookingById(Long id) throws ResourceNotFoundException;
+        BookingResponse getBookingById(Long id) throws ResourceNotFoundException;
 
+        List<BookingResponse> getBookingsByAirline(
+                        Long airlineId,
+                        String searchQuery,
+                        BookingStatus status,
+                        Long flightInstanceId,
+                        String sortDirection);
 
+        List<BookingResponse> getBookingsByUser(Long userId);
 
-    List<BookingResponse> getBookingsByAirline(
-            Long airlineId,
-            String searchQuery,
-            BookingStatus status,
-            Long flightInstanceId,
-            String sortDirection
-    );
+        BookingResponse cancelBooking(Long id) throws ResourceNotFoundException;
 
-    List<BookingResponse> getBookingsByUser(Long userId);
+        void deleteBooking(Long id) throws ResourceNotFoundException;
 
-    BookingResponse cancelBooking(Long id) throws ResourceNotFoundException;
-
-    void deleteBooking(Long id) throws ResourceNotFoundException;
-
-//    boolean existsById(Long id);
-//
-//    long count();
-//
-//    long countByFlightId(Long flightId);
-//
-//    BookingStatisticsResponse getBookingStatisticsForAirline(Long airlineId);
+        // boolean existsById(Long id);
+        //
+        // long count();
+        //
+        // long countByFlightId(Long flightId);
+        //
+        // BookingStatisticsResponse getBookingStatisticsForAirline(Long airlineId);
 
 }
