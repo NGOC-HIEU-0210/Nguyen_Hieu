@@ -14,56 +14,50 @@ import java.util.HashSet;
 import java.util.Set;
 
 @Service
-public class JWTProvider {
+public class JwtProvider {
 
-    private final SecretKey key;
-    private final long expirationTime;
+        private final SecretKey key;
+        private final long expirationTime;
 
-    public JWTProvider(JWTConstant jwtConstant) {
+        public JwtProvider(JwtConstant jwtConstant) {
 
-        this.key = Keys.hmacShaKeyFor(
-                jwtConstant.getSecretKey()
-                        .getBytes(StandardCharsets.UTF_8)
-        );
+                this.key = Keys.hmacShaKeyFor(
+                                jwtConstant.getSecretKey()
+                                                .getBytes(StandardCharsets.UTF_8));
 
-        this.expirationTime = jwtConstant.getExpirationTime();
-    }
-
-    public String generateToken(
-            Authentication auth,
-            Long userId
-    ) {
-
-        Collection<? extends GrantedAuthority> authorities =
-                auth.getAuthorities();
-
-        String roles = populateAuthorities(authorities);
-
-        return Jwts.builder()
-                .issuedAt(new Date())
-                .expiration(
-                        new Date(
-                                System.currentTimeMillis()
-                                        + expirationTime
-                        )
-                )
-                .claim("email", auth.getName())
-                .claim("authorities", roles)
-                .claim("userid", userId)
-                .signWith(key)
-                .compact();
-    }
-
-    private String populateAuthorities(
-            Collection<? extends GrantedAuthority> authorities
-    ) {
-
-        Set<String> auths = new HashSet<>();
-
-        for (GrantedAuthority authority : authorities) {
-            auths.add(authority.getAuthority());
+                this.expirationTime = jwtConstant.getExpirationTime();
         }
 
-        return String.join(",", auths);
-    }
+        public String generateToken(
+                        Authentication auth,
+                        Long userId) {
+
+                Collection<? extends GrantedAuthority> authorities = auth.getAuthorities();
+
+                String roles = populateAuthorities(authorities);
+
+                return Jwts.builder()
+                                .issuedAt(new Date())
+                                .expiration(
+                                                new Date(
+                                                                System.currentTimeMillis()
+                                                                                + expirationTime))
+                                .claim("email", auth.getName())
+                                .claim("authorities", roles)
+                                .claim("userid", userId)
+                                .signWith(key)
+                                .compact();
+        }
+
+        private String populateAuthorities(
+                        Collection<? extends GrantedAuthority> authorities) {
+
+                Set<String> auths = new HashSet<>();
+
+                for (GrantedAuthority authority : authorities) {
+                        auths.add(authority.getAuthority());
+                }
+
+                return String.join(",", auths);
+        }
 }

@@ -4,12 +4,12 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 @Component
-public class JWTConstant {
+public class JwtConstant {
 
     private final String SECRET_KEY;
     private final long expirationTime;
 
-    public JWTConstant(
+    public JwtConstant(
             @Value("${jwt.secret}") String secretKey,
             @Value("${jwt.expiration}") long expirationTime
     ) {
