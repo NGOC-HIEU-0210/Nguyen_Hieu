@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.List;
 
-@FeignClient(name = "airline-core-service" )
+@FeignClient(name = "airline-core-service")
 public interface AirlineClient {
     @GetMapping("/api/airlines/admin")
     AirlineResponse getAirlineByOwner(@RequestHeader("X-User-Id") Long userId);
