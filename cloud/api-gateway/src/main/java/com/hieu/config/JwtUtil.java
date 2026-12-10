@@ -48,10 +48,6 @@ public class JwtUtil {
         }
     }
 
-    /**
-     * Returns how long until the token expires (may be negative if already
-     * expired).
-     */
     public Duration getRemainingValidity(String token) {
         Date expiration = extractAllClaims(token).getExpiration();
         return Duration.between(Instant.now(), expiration.toInstant());
