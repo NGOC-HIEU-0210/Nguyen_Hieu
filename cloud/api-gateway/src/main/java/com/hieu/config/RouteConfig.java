@@ -60,8 +60,6 @@ public class RouteConfig {
                 .build();
     }
 
-    // ==================== Protected routes (JWT required) ====================
-
     @Bean
     public RouterFunction<ServerResponse> userServiceRoutes() {
         return GatewayRouterFunctions.route("user-service-routes")
