@@ -12,6 +12,7 @@ import java.util.Map;
 public class FallbackController {
 
     //
+
     @RequestMapping("/fallback")
     public ResponseEntity<Map<String, Object>> fallback() {
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
