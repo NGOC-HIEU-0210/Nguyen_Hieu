@@ -1,5 +1,5 @@
 package com.hieu;
 
-public class CommonLibApplication
-{
+public class CommonLibApplication {
+
 }

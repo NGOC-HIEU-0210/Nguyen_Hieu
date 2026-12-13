@@ -1,6 +1,5 @@
 package com.hieu.controller;
 
-
 import com.hieu.exception.ResourceNotFoundException;
 import com.hieu.payload.request.AncillaryRequest;
 import com.hieu.payload.response.AncillaryResponse;
@@ -34,8 +33,7 @@ public class AncillaryController {
 
     @GetMapping
     public ResponseEntity<List<AncillaryResponse>> getAllByAirlineId(
-            @RequestHeader("X-User-Id") Long userId
-    ) {
+            @RequestHeader("X-User-Id") Long userId) {
         return ResponseEntity.ok(ancillaryService.getAllByAirlineId(userId));
     }
 
