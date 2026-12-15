@@ -16,12 +16,6 @@ public class TokenBlacklistService {
 
     private final StringRedisTemplate redisTemplate;
 
-    /**
-     * Adds a token to the blacklist with a TTL so Redis auto-cleans expired tokens.
-     *
-     * @param token raw JWT (without "Bearer " prefix)
-     * @param ttl   time until the token naturally expires
-     */
     public void blacklist(String token, Duration ttl) {
         if (ttl.isNegative() || ttl.isZero()) {
             return;
@@ -34,11 +28,6 @@ public class TokenBlacklistService {
         }
     }
 
-    /**
-     * Returns {@code true} if the token has been revoked (i.e. the user logged
-     * out).
-     * Returns {@code false} when Redis is unavailable — token is treated as valid.
-     */
     public boolean isBlacklisted(String token) {
         try {
             return Boolean.TRUE.equals(redisTemplate.hasKey(PREFIX + token));

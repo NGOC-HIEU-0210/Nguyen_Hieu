@@ -29,6 +29,6 @@ public class CorsConfigs {
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", config);
 
-        return new CorsFilter(source); // ✅ Servlet-based, works with Gateway MVC
+        return new CorsFilter(source);
     }
 }
