@@ -75,6 +75,7 @@
 					<to>
 						<image>hieu/yt-gds-api-gateway:1.0.0</image>
 					</to>
+					
 				</configuration>
 			</plugin>
 			<plugin>
